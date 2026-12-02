@@ -24,12 +24,14 @@ export const Settings: React.FC = () => {
     goals,
     categories,
     settings,
+    isSamplePreview,
     setCurrency,
     setTheme,
     exportAllData,
     importAllData,
     clearAllData,
     loadSampleData,
+    exitSamplePreview,
     deleteCustomCategory,
     pushToast,
   } = useFinance();
@@ -39,7 +41,6 @@ export const Settings: React.FC = () => {
   const [showCustomCatModal, setShowCustomCatModal] = useState(false);
   const [deletingCategory, setDeletingCategory] = useState<Category | null>(null);
   const [confirmClearAll, setConfirmClearAll] = useState(false);
-  const [confirmLoadSample, setConfirmLoadSample] = useState(false);
 
   const [pendingImport, setPendingImport] = useState<{
     rawJson: unknown;
@@ -75,9 +76,9 @@ export const Settings: React.FC = () => {
     reader.readAsText(file);
   };
 
-  const handleRequestSampleData = () => {
-    if (transactions.length > 0 || budgets.length > 0 || goals.length > 0) {
-      setConfirmLoadSample(true);
+  const handleToggleSamplePreview = () => {
+    if (isSamplePreview) {
+      exitSamplePreview();
     } else {
       loadSampleData();
     }
@@ -316,23 +317,23 @@ export const Settings: React.FC = () => {
             </div>
           </div>
 
-          {/* Sample Data Mode */}
+          {/* Temporary Sample Preview */}
           <div className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h3 className="text-sm font-semibold text-[#1E293B] dark:text-slate-100">
-                Sample Data Mode
+                Sample Preview Mode (Temporary)
               </h3>
               <p className="text-xs text-[#64748B] dark:text-slate-400 mt-0.5">
-                Populate PENNYWISE with realistic sample transactions, monthly budgets (with 70%/90%/100% alerts), and savings goals to preview every feature.
+                Temporarily preview populated charts, budget warnings, and savings goals in memory without modifying or saving over your personal records.
               </p>
             </div>
             <button
               type="button"
-              onClick={handleRequestSampleData}
+              onClick={handleToggleSamplePreview}
               className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold text-[#16A36A] border border-[#16A36A]/40 hover:bg-[#E8F7EF] dark:hover:bg-emerald-500/15 transition-colors whitespace-nowrap shrink-0 self-start sm:self-auto"
             >
               <Database className="w-3.5 h-3.5" />
-              <span>Load Sample Data</span>
+              <span>{isSamplePreview ? 'Exit Sample Preview' : 'Preview Sample Data'}</span>
             </button>
           </div>
 
@@ -397,16 +398,6 @@ export const Settings: React.FC = () => {
             : ''
         }
         confirmLabel="Replace & Import"
-        variant="warning"
-      />
-
-      <ConfirmDialog
-        isOpen={confirmLoadSample}
-        onClose={() => setConfirmLoadSample(false)}
-        onConfirm={loadSampleData}
-        title="Replace Current Data with Sample Data?"
-        message="You already have saved records. Loading Sample Data will replace your current transactions, budgets, and goals with demo records. Export a backup first if you want to keep your data."
-        confirmLabel="Load Sample Data"
         variant="warning"
       />
 

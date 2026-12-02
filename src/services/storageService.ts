@@ -12,6 +12,7 @@ import { DEFAULT_CATEGORIES } from '../utils/categoryIcons';
 import { getLocalDateString, isValidDateString, shiftDateByDays, shiftMonth } from '../utils/dateUtils';
 
 export const STORAGE_KEYS = {
+  WORKSPACE_VERSION: 'pennywise_workspace_version',
   TRANSACTIONS: 'pennywise_transactions',
   BUDGETS: 'pennywise_budgets',
   GOALS: 'pennywise_goals',
@@ -19,11 +20,40 @@ export const STORAGE_KEYS = {
   SETTINGS: 'pennywise_settings',
 } as const;
 
+const CURRENT_WORKSPACE_VERSION = '2';
+
 export const DEFAULT_SETTINGS: AppSettings = {
   currency: 'INR',
   theme: 'light',
-  isSampleDataActive: false,
 };
+
+/**
+ * Guarantees every brand-new user (and any browser holding stale/legacy demo data
+ * from an unversioned build) starts with a completely clean, empty workspace.
+ * Real user data created after initialization persists normally across reloads.
+ */
+export function ensureCleanInitialWorkspace(): void {
+  try {
+    const version = localStorage.getItem(STORAGE_KEYS.WORKSPACE_VERSION);
+    if (version !== CURRENT_WORKSPACE_VERSION) {
+      // Remove all legacy pennywise_* keys (including any stale demo/sample records)
+      const keysToRemove: string[] = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.toLowerCase().startsWith('pennywise')) {
+          keysToRemove.push(k);
+        }
+      }
+      keysToRemove.forEach((k) => localStorage.removeItem(k));
+
+      localStorage.setItem(STORAGE_KEYS.WORKSPACE_VERSION, CURRENT_WORKSPACE_VERSION);
+      saveCategories(DEFAULT_CATEGORIES);
+      saveSettings(DEFAULT_SETTINGS);
+    }
+  } catch {
+    // Ignore storage access errors in restricted environments
+  }
+}
 
 export function generateId(prefix: string): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
@@ -133,7 +163,6 @@ export function loadSettings(): AppSettings {
   return {
     currency,
     theme,
-    isSampleDataActive: Boolean(parsed.isSampleDataActive),
   };
 }
 
@@ -147,6 +176,11 @@ export function clearAllStorageData(): void {
   localStorage.removeItem(STORAGE_KEYS.GOALS);
   localStorage.removeItem(STORAGE_KEYS.CATEGORIES);
   localStorage.removeItem(STORAGE_KEYS.SETTINGS);
+  try {
+    localStorage.setItem(STORAGE_KEYS.WORKSPACE_VERSION, CURRENT_WORKSPACE_VERSION);
+  } catch {
+    // ignore
+  }
 }
 
 // Runtime validators for safe LocalStorage hydration & JSON backup import
@@ -291,7 +325,6 @@ export function validateImportPayload(raw: unknown): {
     theme: validThemes.includes(rawSettings.theme as ThemeMode)
       ? (rawSettings.theme as ThemeMode)
       : 'light',
-    isSampleDataActive: false,
   };
 
   return {

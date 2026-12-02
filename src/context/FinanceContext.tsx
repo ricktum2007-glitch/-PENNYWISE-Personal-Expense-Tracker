@@ -17,6 +17,7 @@ import {
   clearAllStorageData,
   createExportPayload,
   DEFAULT_SETTINGS,
+  ensureCleanInitialWorkspace,
   generateId,
   loadBudgets,
   loadCategories,
@@ -98,12 +99,14 @@ interface FinanceContextValue {
   withdrawFromGoal: (id: string, amount: number) => { success: boolean; error?: string };
 
   // Settings & Data Management
+  isSamplePreview: boolean;
   setCurrency: (currency: CurrencyCode) => void;
   setTheme: (theme: ThemeMode) => void;
   exportAllData: () => void;
   importAllData: (rawJson: unknown) => { success: boolean; error?: string };
   clearAllData: () => void;
   loadSampleData: () => void;
+  exitSamplePreview: () => void;
 }
 
 const FinanceContext = createContext<FinanceContextValue | null>(null);
@@ -116,31 +119,38 @@ const STATUS_RANK: Record<BudgetStatusLevel, number> = {
 };
 
 export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  // Ensure fresh initial workspace before loading any collections
+  useState(() => {
+    ensureCleanInitialWorkspace();
+    return true;
+  });
+
   const [transactions, setTransactions] = useState<Transaction[]>(() => loadTransactions());
   const [budgets, setBudgets] = useState<Budget[]>(() => loadBudgets());
   const [goals, setGoals] = useState<SavingsGoal[]>(() => loadGoals());
   const [categories, setCategories] = useState<Category[]>(() => loadCategories());
   const [settings, setSettings] = useState<AppSettings>(() => loadSettings());
+  const [isSamplePreview, setIsSamplePreview] = useState(false);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
 
   const toastTimersRef = useRef<Map<string, number>>(new Map());
 
-  // Sync LocalStorage whenever state changes
+  // Sync LocalStorage whenever real user state changes (never persist temporary sample preview)
   useEffect(() => {
-    saveTransactions(transactions);
-  }, [transactions]);
+    if (!isSamplePreview) saveTransactions(transactions);
+  }, [transactions, isSamplePreview]);
 
   useEffect(() => {
-    saveBudgets(budgets);
-  }, [budgets]);
+    if (!isSamplePreview) saveBudgets(budgets);
+  }, [budgets, isSamplePreview]);
 
   useEffect(() => {
-    saveGoals(goals);
-  }, [goals]);
+    if (!isSamplePreview) saveGoals(goals);
+  }, [goals, isSamplePreview]);
 
   useEffect(() => {
-    saveCategories(categories);
-  }, [categories]);
+    if (!isSamplePreview) saveCategories(categories);
+  }, [categories, isSamplePreview]);
 
   useEffect(() => {
     saveSettings(settings);
@@ -614,6 +624,7 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
         return { success: false, error: validation.error || 'Invalid backup file.' };
       }
 
+      setIsSamplePreview(false);
       setTransactions(validation.payload.transactions);
       setBudgets(validation.payload.budgets);
       setGoals(validation.payload.goals);
@@ -631,6 +642,7 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
   );
 
   const clearAllData = useCallback(() => {
+    setIsSamplePreview(false);
     clearAllStorageData();
     setTransactions([]);
     setBudgets([]);
@@ -640,22 +652,30 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
       ...DEFAULT_SETTINGS,
       theme: prev.theme,
       currency: prev.currency,
-      isSampleDataActive: false,
     }));
     pushToast('All data cleared', 'PENNYWISE has been reset to a clean workspace.', 'info');
   }, [pushToast]);
 
   const loadSampleData = useCallback(() => {
     const sample = buildSampleDataset();
+    setIsSamplePreview(true);
     setTransactions(sample.transactions);
     setBudgets(sample.budgets);
     setGoals(sample.goals);
-    setSettings((prev) => ({ ...prev, isSampleDataActive: true }));
     pushToast(
-      'Sample data loaded',
-      'Explore dashboards, budget warnings, goals, and analytics. You can clear it anytime in Settings.',
+      'Sample preview active',
+      'This temporary preview is not saved to your browser. Exit anytime or refresh for your clean workspace.',
       'info'
     );
+  }, [pushToast]);
+
+  const exitSamplePreview = useCallback(() => {
+    setIsSamplePreview(false);
+    setTransactions(loadTransactions());
+    setBudgets(loadBudgets());
+    setGoals(loadGoals());
+    setCategories(loadCategories());
+    pushToast('Exited sample preview', 'Returned to your personal workspace.', 'info');
   }, [pushToast]);
 
   const value = useMemo<FinanceContextValue>(
@@ -665,6 +685,7 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
       goals,
       categories,
       settings,
+      isSamplePreview,
       toasts,
       dismissToast,
       pushToast,
@@ -687,6 +708,7 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
       importAllData,
       clearAllData,
       loadSampleData,
+      exitSamplePreview,
     }),
     [
       transactions,
@@ -694,6 +716,7 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
       goals,
       categories,
       settings,
+      isSamplePreview,
       toasts,
       dismissToast,
       pushToast,
@@ -716,6 +739,7 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
       importAllData,
       clearAllData,
       loadSampleData,
+      exitSamplePreview,
     ]
   );
 

@@ -3,7 +3,7 @@ import {
   ArrowDownRight,
   ArrowRight,
   ArrowUpRight,
-  Database,
+  PieChart,
   PiggyBank,
   Plus,
   RotateCcw,
@@ -12,7 +12,7 @@ import {
   TrendingUp,
   Wallet,
 } from 'lucide-react';
-import { NavSection, TransactionType } from '../types';
+import { CurrencyCode, NavSection, TransactionType } from '../types';
 import { useFinance } from '../context/FinanceContext';
 import {
   calculateBudgetsWithMetrics,
@@ -20,7 +20,7 @@ import {
   calculateSavingsGoalMetrics,
   filterTransactionsByMonth,
 } from '../utils/calculations';
-import { formatCurrency } from '../utils/currency';
+import { CURRENCIES, formatCurrency } from '../utils/currency';
 import {
   formatDisplayDate,
   getCurrentMonthYear,
@@ -30,7 +30,6 @@ import {
 import { CategoryIcon } from '../utils/categoryIcons';
 import { ExpenseOverviewChart } from '../components/charts/ExpenseOverviewChart';
 import { BudgetAlertBanner } from '../components/budgets/BudgetAlertBanner';
-import { ConfirmDialog } from '../components/common/ConfirmDialog';
 
 interface DashboardProps {
   onNavigate: (section: NavSection) => void;
@@ -49,12 +48,12 @@ export const Dashboard: React.FC<DashboardProps> = ({
     goals,
     categories,
     settings,
-    loadSampleData,
-    clearAllData,
+    isSamplePreview,
+    setCurrency,
+    exitSamplePreview,
   } = useFinance();
 
   const [period, setPeriod] = useState<DashboardPeriod>('current_month');
-  const [confirmClearSample, setConfirmClearSample] = useState(false);
 
   const currentMY = getCurrentMonthYear();
   const prevMY = shiftMonth(currentMY.month, currentMY.year, -1);
@@ -116,16 +115,43 @@ export const Dashboard: React.FC<DashboardProps> = ({
         <section className="rounded-xl bg-white dark:bg-[#111827] border border-[#E2E8F0] dark:border-slate-800 p-6 sm:p-10">
           <div className="max-w-2xl">
             <p className="text-xs font-semibold text-[#16A36A] tracking-wide">
-              Welcome to PENNYWISE
+              Fresh Start · PENNYWISE
             </p>
             <h2 className="text-2xl sm:text-3xl font-bold text-[#14213D] dark:text-white mt-2">
-              Take control of your daily spending and monthly savings.
+              Your personal finance workspace is ready.
             </h2>
             <p className="text-sm sm:text-base text-[#64748B] dark:text-slate-400 mt-3 leading-relaxed">
-              Everything you record stays privately in your browser&apos;s local storage. Start by
-              adding your first income or expense transaction, or explore the full dashboard with
-              sample data that you can reset anytime.
+              You are starting with a completely clean slate. Everything you record stays privately
+              in your browser&apos;s local storage—choose your preferred currency below and add your
+              first transaction to begin.
             </p>
+
+            {/* Quick Currency Setup */}
+            <div className="mt-6">
+              <span className="block text-xs font-semibold text-[#64748B] dark:text-slate-400 mb-2">
+                Preferred Currency
+              </span>
+              <div className="inline-flex flex-wrap items-center gap-2">
+                {(Object.keys(CURRENCIES) as CurrencyCode[]).map((code) => {
+                  const cfg = CURRENCIES[code];
+                  const active = settings.currency === code;
+                  return (
+                    <button
+                      key={code}
+                      type="button"
+                      onClick={() => setCurrency(code)}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors whitespace-nowrap ${
+                        active
+                          ? 'border-[#16A36A] bg-[#E8F7EF] dark:bg-emerald-500/15 text-[#14213D] dark:text-emerald-300'
+                          : 'border-[#E2E8F0] dark:border-slate-700 text-[#64748B] dark:text-slate-400 hover:text-[#14213D] dark:hover:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
+                      }`}
+                    >
+                      {cfg.symbol} {cfg.code}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
 
             <div className="mt-6 flex flex-wrap items-center gap-3">
               <button
@@ -134,7 +160,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-white bg-[#16A36A] hover:bg-emerald-700 transition-colors shadow-sm whitespace-nowrap"
               >
                 <Plus className="w-4 h-4" />
-                <span>Add Your First Transaction</span>
+                <span>Add First Expense</span>
               </button>
               <button
                 type="button"
@@ -146,11 +172,11 @@ export const Dashboard: React.FC<DashboardProps> = ({
               </button>
               <button
                 type="button"
-                onClick={loadSampleData}
+                onClick={() => onNavigate('budgets')}
                 className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium text-[#64748B] dark:text-slate-300 hover:text-[#14213D] dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors whitespace-nowrap"
               >
-                <Database className="w-4 h-4" />
-                <span>Load Sample Data</span>
+                <PieChart className="w-4 h-4" />
+                <span>Set a Budget</span>
               </button>
             </div>
           </div>
@@ -209,23 +235,23 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* Sample Data Banner (only if user explicitly activated sample data mode) */}
-      {settings.isSampleDataActive && (
+      {/* Temporary Sample Preview Banner (only when user explicitly activates preview in Settings) */}
+      {isSamplePreview && (
         <div className="rounded-xl bg-[#E8F7EF]/80 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="text-xs sm:text-sm text-[#14213D] dark:text-emerald-100">
-            <span className="font-semibold">Sample Data Mode Active</span>
+            <span className="font-semibold">Temporary Sample Preview</span>
             <span className="text-[#64748B] dark:text-emerald-200/80">
               {' '}
-              — You are viewing demo transactions, budgets, and goals. Add your own records or reset anytime.
+              — Viewing demo data in memory only. Your real workspace is untouched and nothing here is saved.
             </span>
           </div>
           <button
             type="button"
-            onClick={() => setConfirmClearSample(true)}
+            onClick={exitSamplePreview}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-[#14213D] dark:text-white bg-white dark:bg-slate-800 border border-[#E2E8F0] dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors whitespace-nowrap shrink-0 self-start sm:self-auto"
           >
             <RotateCcw className="w-3.5 h-3.5" />
-            <span>Reset Sample Data</span>
+            <span>Exit Preview</span>
           </button>
         </div>
       )}
@@ -647,16 +673,6 @@ export const Dashboard: React.FC<DashboardProps> = ({
           )}
         </section>
       </div>
-
-      <ConfirmDialog
-        isOpen={confirmClearSample}
-        onClose={() => setConfirmClearSample(false)}
-        onConfirm={clearAllData}
-        title="Reset Sample Data?"
-        message="This will clear all sample transactions, budgets, and savings goals so you can start tracking your own finances from a clean slate."
-        confirmLabel="Reset Workspace"
-        variant="warning"
-      />
     </div>
   );
 };

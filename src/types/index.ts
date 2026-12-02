@@ -57,7 +57,6 @@ export interface Category {
 export interface AppSettings {
   currency: CurrencyCode;
   theme: ThemeMode;
-  isSampleDataActive?: boolean;
 }
 
 export type BudgetStatusLevel = 'safe' | 'warning' | 'critical' | 'exceeded';
