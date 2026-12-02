@@ -2,85 +2,98 @@
 
 > **Spend Smarter. Save Better.**
 
-**PENNYWISE** is a modern, privacy-first personal finance web application designed to help students and individuals track daily expenses, manage monthly budgets with intelligent spending alerts, achieve savings goals, and understand spending patterns—entirely in the browser with zero external backend dependencies.
+**PENNYWISE** is a modern, privacy-first personal finance web application designed to help students and individuals track daily expenses, manage monthly budgets with intelligent spending alerts, build savings goals, and analyze spending patterns—running 100% locally in the browser with zero external backend dependencies.
 
-### Live Demo
+### Live Application
 
 **[https://pennywise-personal-expense-tracker.vercel.app/](https://pennywise-personal-expense-tracker.vercel.app/)**
 
 ---
 
-## Overview
+## Why PENNYWISE?
 
-PENNYWISE runs 100% client-side using browser `localStorage` for data persistence. Your transactions, budgets, savings targets, custom categories, and preferences never leave your device, and you can export or restore full JSON backups at any time.
+- **Fresh Start for Every New User**: Opens with a completely clean workspace, quick currency selection, and zero pre-filled dummy records.
+- **100% Client-Side & Private**: All financial records are stored locally in your browser's `localStorage`—no accounts, no external APIs, and no cloud tracking.
+- **Real-Time Financial Accuracy**: Balances, charts, monthly budget progress, threshold alerts, and savings percentages recalculate instantaneously whenever you add, edit, or delete records.
+- **Built-In Portability**: Export your complete workspace as a JSON backup and restore it cleanly at any time.
 
 ---
 
-## Key Features
+## Features
 
 ### 1. Financial Dashboard
-- **Real-Time Summary Cards**: Automatically tracks **Total Balance** (`Income - Expenses`), **Total Income**, **Total Expenses**, and **Total Savings** across *This Month*, *Last Month*, or *All Time*.
-- **Expense Overview Chart**: Interactive area chart with **Daily**, **Weekly**, and **Monthly** views.
-- **Recent Activity & At-a-Glance Progress**: Quick access to the 5 latest transactions, active monthly budgets, and savings goal progress.
-- **Clean First-Time Experience**: Starts with an empty, uncluttered dashboard plus an optional **Sample Data Mode** to preview populated charts, alerts, and goals and reset anytime.
+- **Summary Metrics**: Live **Total Balance** (`Total Income - Total Expenses`), **Total Income**, **Total Expenses**, and **Total Savings** cards with period switching (*This Month*, *Last Month*, *All Time*).
+- **Interactive Expense Overview**: Area chart toggling dynamically across **Daily** (last 14 days), **Weekly** (last 8 weeks), and **Monthly** (last 6 months) expense trends.
+- **Recent Transactions & Progress Snapshots**: View the latest 5 transactions, active monthly budgets, and savings goal progress at a glance.
+- **Fresh-Start Onboarding**: New users see a clean setup view with instant currency selection (`INR`, `USD`, `EUR`, `GBP`) and direct shortcuts to log their first expense, record income, or configure a budget.
 
 ### 2. Transaction Management
-- **Full CRUD Workflow**: Add, edit, and delete income and expense transactions with real-time validation and confirmation dialogs.
-- **16 Built-In Categories + Custom Categories**: Includes 10 predefined expense categories and 6 income categories, each with a consistent icon and color, plus the ability to create custom duplicate-safe expense categories.
-- **Advanced Search, Filter & Sort**: Filter simultaneously by keyword (title/notes), transaction type, category, date range, and min/max amount, and sort by date or amount.
+- **Complete CRUD Support**: Add, edit, and delete income and expense transactions with real-time field validation and confirmation dialogs.
+- **16 Built-In Categories + Custom Categories**:
+  - *Expense Categories*: Food & Dining, Transportation, Education, Shopping, Entertainment, Health, Bills & Utilities, Personal Care, Travel, Other.
+  - *Income Categories*: Salary, Pocket Money, Freelance, Scholarship, Gifts, Other Income.
+  - Create custom expense categories with custom colors and Lucide icons (with duplicate prevention).
+- **Multi-Criteria Search, Filter & Sort**: Combine keyword search (title/notes), transaction type, category, start/end dates, and min/max amount filters, with ascending/descending sorting by date or amount.
 
 ### 3. Monthly Budgets & Intelligent Budget Warning System
-- **Category-Wise Monthly Limits**: Create and edit monthly spending budgets for any expense category and navigate across months and years.
-- **Automatic Threshold Alerts**: Dynamic visual warnings and progress indicators across the **Dashboard** and **Budgets** pages:
-  - **Safe (0%–69%)**: Green progress bar.
-  - **Warning (70%–89%)**: Orange indicator — *"You're approaching your monthly budget."*
-  - **Critical (90%–99%)**: Deep orange/red indicator — *"Warning! You've used 90% of your budget."*
-  - **Exceeded (100%+)**: Red alert — *"Budget exceeded! You've spent more than your allocated budget."*
+- **Category-Wise Monthly Limits**: Set monthly spending caps per expense category and browse across months and years.
+- **Automatic Threshold Warnings**: Dynamic status indicators, progress bars, and alert banners displayed on both the **Dashboard** and **Budgets** pages:
+
+| Budget Usage | Status | Visual Indicator | Alert Message |
+| :--- | :--- | :--- | :--- |
+| **0% – 69%** | Safe | Emerald Green | — |
+| **70% – 89%** | Warning | Amber Orange | *"You're approaching your monthly budget."* |
+| **90% – 99%** | Critical | Deep Orange / Red | *"Warning! You've used 90% of your budget."* |
+| **100%+** | Exceeded | Red | *"Budget exceeded! You've spent more than your allocated budget."* |
 
 ### 4. Savings Goals
-- **Milestone Tracking**: Create personal targets (e.g., Emergency Fund, Laptop Upgrade, Tuition) with target amounts, current saved balances, target dates, and completion percentages.
-- **Deposits & Withdrawals**: Add or withdraw funds directly from each goal with strict non-negative balance validation and a congratulatory banner when reaching 100%.
+- **Target & Deadline Tracking**: Create savings goals with target amounts, initial/current balances, target dates, and notes.
+- **Deposits & Withdrawals**: Add money or withdraw funds with strict validation against negative or overdrawn balances, plus a milestone celebration banner upon reaching 100%.
 
 ### 5. Analytics & Period Reports
-- **Interactive Visualizations**:
-  - **Expense Distribution**: Donut chart with category totals, percentages, and color-coded legend.
+- **Charts & Statistics**:
+  - **Expense Distribution**: Donut chart by category with totals, percentages, and consistent category colors.
   - **Expense Trend**: Area chart across *Current Month*, *Previous Month*, *Last 3 Months*, and *Last 6 Months*.
-  - **Category-Wise Comparison**: Horizontal bar chart comparing spending per category.
-  - **Daily Expense Breakdown**: Day-by-day spending chart for the selected month.
-- **Spending Statistics**: Total expenses, average daily spending, monthly spending change vs. prior month, highest single expense, most expensive category, and transaction count.
-- **Daily, Weekly & Monthly Reports**: Dedicated report views with period navigation across month and year boundaries.
+  - **Category-Wise Comparison**: Horizontal bar chart comparing total spending across categories.
+  - **Daily Expense Breakdown**: Day-by-day spending bar chart for the selected month.
+  - **Key Statistics**: Total expenses, average daily spending, monthly spending change vs. prior month, highest single expense, most expensive category, and transaction count.
+- **Daily, Weekly & Monthly Reports**: Interactive period report views with Previous / Next / Current navigation that accurately handles month and year boundaries.
 
-### 6. Settings & Data Portability
-- **Multi-Currency Support**: Switch between **INR (₹)** *(default)*, **USD ($)**, **EUR (€)**, and **GBP (£)** with consistent locale-aware formatting across the entire app.
-- **Light & Dark Mode**: Persisted dual-theme support with accessible contrast.
-- **JSON Backup & Restore**: Export all records to a `.json` archive, import validated backups with confirmation, or reset all local data cleanly.
+### 6. Settings, Themes & Data Management
+- **Multi-Currency Formatting**: Switch between **INR (₹)** *(default)*, **USD ($)**, **EUR (€)**, and **GBP (£)** across the entire app.
+- **Light & Dark Mode**: Persisted dual-theme support with accessible contrast ratios.
+- **JSON Export & Validated Import**: Download full workspace archives (`pennywise-backup-YYYY-MM-DD.json`) and restore validated backups with confirmation.
+- **Temporary Sample Preview Mode**: Optional in-memory demo preview accessible in **Settings** to explore populated charts and budget warnings without modifying or persisting over your real data.
+- **Clear All Data**: Full workspace reset with confirmation dialog.
 
 ---
 
 ## Tech Stack
 
-| Layer | Technology |
+| Category | Technology |
 | :--- | :--- |
-| **Framework** | React 19 + TypeScript |
+| **Frontend** | React 19, TypeScript |
 | **Build Tool** | Vite |
 | **Styling** | Tailwind CSS v4 |
-| **Charts** | Recharts |
+| **Data Visualization** | Recharts |
 | **Icons** | Lucide React |
-| **State & Persistence** | React Context + Hooks + Browser `localStorage` |
+| **State & Persistence** | React Context, Hooks, Browser `localStorage` |
+| **Hosting** | Vercel |
 
 ---
 
-## LocalStorage Data Architecture
+## LocalStorage Data Schema
 
-All application state is stored locally in the browser under dedicated keys with JSON validation and corruption-safe fallbacks:
+All data is persisted locally in the browser under dedicated keys with runtime validation and corruption-safe fallbacks:
 
-| LocalStorage Key | Stored Data |
+| LocalStorage Key | Purpose |
 | :--- | :--- |
-| `pennywise_transactions` | Income and expense transaction records |
+| `pennywise_workspace_version` | Ensures clean initial workspace bootstrapping for new users |
+| `pennywise_transactions` | Saved income and expense transactions |
 | `pennywise_budgets` | Monthly category budget allocations |
-| `pennywise_goals` | Personal savings targets and current saved amounts |
-| `pennywise_categories` | Default and user-created custom categories |
-| `pennywise_settings` | Selected currency, light/dark theme, and sample mode flag |
+| `pennywise_goals` | Personal savings goals and saved balances |
+| `pennywise_categories` | Predefined and custom expense/income categories |
+| `pennywise_settings` | Preferred currency and Light/Dark theme |
 
 ---
 
@@ -144,9 +157,9 @@ All application state is stored locally in the browser under dedicated keys with
 ### Prerequisites
 
 - **Node.js** `>= 18.x`
-- **npm** (or `bun` / `pnpm`)
+- **npm** (or `pnpm` / `bun`)
 
-### Local Installation
+### Run Locally
 
 1. **Clone the repository**
    ```bash
@@ -165,25 +178,25 @@ All application state is stored locally in the browser under dedicated keys with
    ```
    Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-### Available Scripts
+### Scripts
 
 | Command | Description |
 | :--- | :--- |
-| `npm run dev` | Starts the Vite development server on port `3000` |
-| `npm run build` | Builds the production bundle into `dist/` |
-| `npm run preview` | Previews the production build locally |
-| `npm run lint` | Runs TypeScript type checking (`tsc --noEmit`) |
+| `npm run dev` | Starts the Vite dev server on port `3000` |
+| `npm run build` | Compiles the production build to `dist/` |
+| `npm run preview` | Serves the compiled production build locally |
+| `npm run lint` | Runs TypeScript type-checking (`tsc --noEmit`) |
 
 ---
 
-## Privacy & Architecture Principles
+## Engineering Notes
 
-- **100% Local Execution**: No backend servers, databases, third-party analytics, or external API calls.
-- **Timezone-Safe Dates**: Transaction dates and period boundaries are computed in the user's local timezone to prevent UTC date-shift issues.
-- **Accurate Financial Math**: All monetary totals use fixed decimal rounding and strict separation between income, expenses, budgets, and savings goals.
+- **Timezone-Safe Date Handling**: All transaction dates and daily/weekly/monthly boundaries are parsed and calculated in the user's local timezone to prevent UTC date-shift issues.
+- **Financial Precision**: All totals, percentages, and remaining balances use safe decimal rounding and zero-division guards.
+- **Strict Separation of Concerns**: Expenses are stored as positive values and subtracted from income; expense charts and budgets exclude income; savings goals are tracked independently from income.
 
 ---
 
 ## License
 
-This project is open source and available under the [Apache-2.0 License](LICENSE).
+Released under the [Apache-2.0 License](LICENSE).
